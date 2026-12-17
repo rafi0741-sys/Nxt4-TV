@@ -1,0 +1,39 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.pace.rallydesktv'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.pace.rallydesktv'
+        minSdk 21
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+
+    // Fixed key so each new APK installs over the old one (no uninstall needed).
+    signingConfigs {
+        fixed {
+            storeFile file('rallydesk-tv.keystore')
+            storePassword 'rallydesk'
+            keyAlias 'rallydesk'
+            keyPassword 'rallydesk'
+        }
+    }
+
+    buildTypes {
+        debug { signingConfig signingConfigs.fixed }
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.fixed
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
