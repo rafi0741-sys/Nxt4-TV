@@ -9,6 +9,9 @@ on:
     branches: [ rallydesk-tv ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -47,3 +50,16 @@ jobs:
         with:
           name: RallyDesk-TV-apk
           path: RallyDesk-TV-v*.apk
+
+      - name: Publish APK as a release (direct download link)
+        run: |
+          VER=$(grep -oP "versionName '\K[^']+" rallydesk-tv/app/build.gradle)
+          TAG="rallydesk-tv-v${VER}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" RallyDesk-TV-v*.apk --clobber
+          else
+            gh release create "$TAG" RallyDesk-TV-v*.apk --target "$GITHUB_SHA" \
+              --title "RallyDesk TV v${VER}" --notes "RallyDesk TV app for Android TV. Install RallyDesk-TV-v${VER}.apk on the TV stick." --prerelease
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
